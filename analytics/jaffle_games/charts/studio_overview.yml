@@ -1,0 +1,61 @@
+title: Jaffle Games Studio Overview
+text: Monthly, Aug 2025 to Jul 2026. August 2026 is left out because the data stops on Aug 5. April 2026 has no marketing spend rows, so it shows as $0.
+source: ./data/studio_kpis_monthly.csv
+queries:
+  revenue_by_stream:
+    sql: |
+      select activity_month as month, stream, usd
+      from (
+        unpivot (
+          select activity_month,
+            net_revenue_premium_usd as "Premium",
+            net_revenue_iap_usd as "In-app purchases",
+            net_revenue_season_pass_usd as "Season pass",
+            net_revenue_dlc_usd as "DLC",
+            refunds_chargebacks_usd as "Refunds and chargebacks"
+          from studio_kpis_monthly
+        ) on columns(* exclude (activity_month)) into name stream value usd
+      )
+      order by month
+    formats: {usd: currency}
+  players:
+    sql: select activity_month as month, monthly_active_players from studio_kpis_monthly order by 1
+  spend:
+    sql: |
+      select activity_month as month, net_revenue_usd as "Net revenue", marketing_spend_usd as "Marketing spend"
+      from studio_kpis_monthly order by 1
+    formats: {Net revenue: currency, Marketing spend: currency}
+  titles:
+    source: ./data/title_performance_monthly.csv
+    sql: |
+      select title_name as title, sum(net_revenue_usd) as net_revenue
+      from title_performance_monthly group by 1 order by 2 desc
+    formats: {net_revenue: currency}
+charts:
+  revenue_by_stream:
+    title: Net Revenue by Stream
+    query: revenue_by_stream
+    type: bar
+    x: month
+    y: usd
+    color: stream
+    style:
+      stack: zero
+  players:
+    title: Monthly Active Players
+    query: players
+    type: line
+  spend:
+    title: Net Revenue and Marketing Spend
+    query: spend
+    type: line
+    x: month
+    y: [Net revenue, Marketing spend]
+  titles:
+    title: Net Revenue by Title, 12 Months
+    query: titles
+    type: bar
+rows:
+  - revenue_by_stream
+  - cols: [players, spend]
+  - titles
