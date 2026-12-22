@@ -1,1 +1,3 @@
 # Project root for dbt Charts. Boards in charts/ read the CSV exports in data/.
+
+published_to: "https://dbtcharts.com/pt1-06cl1/jaffle-monorepo-pt1-cl1/"
